@@ -300,21 +300,21 @@ class SandboxFleet:
 
   def prepull(self, wait: bool = True) -> None:
     """Pre-pull each cluster's planned images via a DaemonSet (optional)."""
-    from . import prepull as _pp
+    from .prepull import prepull as pp_func
     plan = self.plan_ or self.plan()
     with self._obs.phase("prepull"):
       for cname, entries in plan.by_cluster().items():
         c = self.registry.get(cname)
         ts = c.template_spec(self.config.template)
-        _pp.prepull(c, [e.image for e in entries],
+        pp_func(c, [e.image for e in entries],
                     node_selector=ts.node_selector,
                     image_pull_secret=ts.image_pull_secret,
                     labels=self.config.labels, wait=wait)
 
   def prepull_delete(self) -> None:
-    from . import prepull as _pp
+    from .prepull import prepull_delete as pp_del
     for c in self.registry:
-      _pp.prepull_delete(c)
+      pp_del(c)
 
   def setup(self, prepull: bool = False) -> "SandboxFleet":
     """preflight → plan → (optional pre-pull) → start (and wait for) warm pools."""
